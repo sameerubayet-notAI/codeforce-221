@@ -1,0 +1,34 @@
+import sys
+input = sys.stdin.readline
+
+def geosum(a, n, m):
+    a %= m
+    bits = n.bit_length()
+    
+    # Start with the highest bit (always 1), so cur_n = 1
+    res = a        # S(1) = a
+    apow = a       # a^1
+    
+    # Process remaining bits from second-highest to lowest
+    for i in range(bits - 2, -1, -1):
+        # Double step: cur_n -> 2 * cur_n
+        # S(2k) = S(k) * (1 + a^k)
+        res = res * ((1 + apow) % m) % m
+        apow = apow * apow % m   # a^(2k) = (a^k)^2
+        
+        if (n >> i) & 1:
+            # Increment step: cur_n -> cur_n + 1
+            # a^(k+1) = a^k * a
+            apow = apow * a % m
+            # S(k+1) = S(k) + a^(k+1)
+            res = (res + apow) % m
+    
+    return res
+
+T = int(input())
+out = []
+for _ in range(T):
+    a, n, m = map(int, input().split())
+    out.append(geosum(a, n, m))
+
+sys.stdout.write('\n'.join(map(str, out)) + '\n')
